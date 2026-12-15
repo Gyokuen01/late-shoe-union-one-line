@@ -7,6 +7,7 @@ LINE = (
     "Sorry I'm late — my left shoe unionized, demanded weekends off, "
     "and is holding the right one hostage."
 )
+MAX_CHARS = 200
 
 
 def output_dir() -> Path:
@@ -19,14 +20,23 @@ def output_dir() -> Path:
     return Path("output")
 
 
-def main() -> None:
-    if not 1 <= len(LINE) <= 200:
+def validate(line: str) -> str:
+    cleaned = line.strip()
+    if not 1 <= len(cleaned) <= MAX_CHARS:
         raise ValueError("entry line must be 1 to 200 characters")
-    if "\n" in LINE or "\r" in LINE:
+    if "\n" in cleaned or "\r" in cleaned:
         raise ValueError("entry must be a single line")
+    return cleaned
+
+
+def main() -> None:
+    text = validate(LINE)
     target_dir = output_dir()
     target_dir.mkdir(parents=True, exist_ok=True)
-    (target_dir / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+    target = target_dir / "entry.txt"
+    temporary = target_dir / "entry.txt.tmp"
+    temporary.write_text(text + "\n", encoding="utf-8")
+    temporary.replace(target)
 
 
 if __name__ == "__main__":
